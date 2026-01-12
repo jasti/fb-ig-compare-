@@ -6,6 +6,10 @@ const instructions = document.getElementById('instructions');
 const facebookFrame = document.getElementById('facebookFrame');
 const instagramFrame = document.getElementById('instagramFrame');
 
+// Detect if running on local proxy server
+const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+const useProxy = isLocalhost && window.location.port === '3000';
+
 // Search function
 function performSearch() {
     const searchTerm = searchInput.value.trim();
@@ -19,8 +23,19 @@ function performSearch() {
     const encodedTerm = encodeURIComponent(searchTerm);
 
     // Construct search URLs
-    const facebookSearchUrl = `https://m.facebook.com/search/top/?q=${encodedTerm}`;
-    const instagramSearchUrl = `https://www.instagram.com/explore/tags/${encodedTerm}/`;
+    let facebookSearchUrl, instagramSearchUrl;
+
+    if (useProxy) {
+        // Use local proxy to bypass X-Frame-Options
+        facebookSearchUrl = `/proxy/facebook/search/top/?q=${encodedTerm}`;
+        instagramSearchUrl = `/proxy/instagram/explore/tags/${encodedTerm}/`;
+        console.log('✓ Using local proxy server to bypass X-Frame-Options');
+    } else {
+        // Direct URLs (will be blocked by X-Frame-Options)
+        facebookSearchUrl = `https://m.facebook.com/search/top/?q=${encodedTerm}`;
+        instagramSearchUrl = `https://www.instagram.com/explore/tags/${encodedTerm}/`;
+        console.warn('⚠️  Direct URLs will be blocked. Run "npm start" to use the proxy server.');
+    }
 
     // Set iframe sources
     facebookFrame.src = facebookSearchUrl;
